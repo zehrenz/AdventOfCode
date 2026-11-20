@@ -22,6 +22,7 @@
 - [Day 18: Duet](https://adventofcode.com/2017/day/18)
 - [Day 19: A Series of Tubes](https://adventofcode.com/2017/day/19)
 - [Day 20: Particle Swarm](https://adventofcode.com/2017/day/20)
+- [Day 21: Fractal Art](https://adventofcode.com/2017/day/21)
 
 ## Runtimes
 
@@ -51,3 +52,4 @@ Legend: 🟢 < 1ms, 🟡 < 1s, 🔴 >= 1s
 | 18🟡 | 13.33µs | 26µs | 2.269ms | 2.308ms |
 | 19🟡 | 88.67µs | 746.3µs | 563.7µs | 1.399ms |
 | 20🟡 | 1.137ms | 41µs | 723ms | 724.2ms |
+| 21🟢 | 380µs | 44µs | - | 424µs |
