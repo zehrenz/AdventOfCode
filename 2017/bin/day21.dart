@@ -81,7 +81,7 @@ String solvePart1(InputType input, [int iterations = 5]) {
 }
 
 String solvePart2(InputType input) {
-  return "";
+  return solvePart1(input, 18);
 }
 
 List<List<List<String>>> splitGrid(List<List<String>> grid, int blockSize) {
