@@ -25,6 +25,17 @@ class SparseGrid<T> extends GridBase<T> {
     if (maxY == null || y > maxY!) maxY = y;
   }
 
+  /// Returns (x, y, value) for every explicitly set cell, in unspecified order.
+  ///
+  /// Cells explicitly set to [defaultValue] are included.
+  Iterable<(int, int, T)> entries() sync* {
+    for (final column in _grid.entries) {
+      for (final cell in column.value.entries) {
+        yield (column.key, cell.key, cell.value);
+      }
+    }
+  }
+
   bool isInBounds(int x, int y) {
     if (_grid.isEmpty) return false;
     return x >= minX! && x <= maxX! && y >= minY! && y <= maxY!;

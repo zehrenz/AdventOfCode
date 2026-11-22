@@ -21,6 +21,40 @@ void main() {
       expect(grid.get(0, 0), '.');
     });
 
+    test('entries is empty for an empty grid', () {
+      final grid = SparseGrid<int>(0);
+
+      expect(grid.entries(), isEmpty);
+    });
+
+    test(
+      'entries returns only explicitly set cells and their latest values',
+      () {
+        final grid = SparseGrid<int>(0);
+
+        grid.set(-1000000, 4, 1);
+        grid.set(-1000000, -7, 0);
+        grid.set(1000000, 8, 2);
+        grid.set(-1000000, 4, 3);
+
+        expect(
+          grid.entries(),
+          unorderedEquals([
+            (-1000000, 4, 3),
+            (-1000000, -7, 0),
+            (1000000, 8, 2),
+          ]),
+        );
+      },
+    );
+
+    test('entries includes explicitly set null values', () {
+      final grid = SparseGrid<int?>(0);
+      grid.set(1, 2, null);
+
+      expect(grid.entries(), [(1, 2, null)]);
+    });
+
     test('has zero width and height when empty', () {
       final grid = SparseGrid<int>(0);
 
