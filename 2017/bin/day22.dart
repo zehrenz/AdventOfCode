@@ -8,15 +8,17 @@ void main() {
   Utils.runWithTiming(parseInput, solvePart1, solvePart2, rawInput);
 }
 
-typedef InputType = (SparseGrid<bool>, Point);
+enum State { CLEAN, WEAKENED, INFECTED, FLAGGED }
+
+typedef InputType = (SparseGrid<State>, Point);
 
 InputType parseInput(String input) {
   var lines = input.splitNewLine();
-  var grid = SparseGrid<bool>(false);
+  var grid = SparseGrid<State>(State.CLEAN);
   for (var y = 0; y < lines.length; y++) {
     for (var x = 0; x < lines[y].length; x++) {
       if (lines[y][x] == '#') {
-        grid.set(x, y, true);
+        grid.set(x, y, State.INFECTED);
       }
     }
   }
@@ -29,12 +31,12 @@ String solvePart1(InputType input) {
   var direction = Point.up;
   var infections = 0;
   for (var i = 0; i < 10000; i++) {
-    if (grid.get(current.x, current.y)) {
+    if (grid.get(current.x, current.y) == State.INFECTED) {
       direction = direction.rotateClockwise();
-      grid.set(current.x, current.y, false);
+      grid.set(current.x, current.y, State.CLEAN);
     } else {
       direction = direction.rotateCounterClockwise();
-      grid.set(current.x, current.y, true);
+      grid.set(current.x, current.y, State.INFECTED);
       infections++;
     }
     current += direction;
@@ -44,5 +46,32 @@ String solvePart1(InputType input) {
 }
 
 String solvePart2(InputType input) {
-  return "";
+  var (grid, start) = input;
+  var current = start;
+  var direction = Point.up;
+  var infections = 0;
+  for (var i = 0; i < 10000000; i++) {
+    switch (grid.get(current.x, current.y)) {
+      case State.CLEAN:
+        direction = direction.rotateCounterClockwise();
+        grid.set(current.x, current.y, State.WEAKENED);
+        break;
+      case State.WEAKENED:
+        // Do not turn
+        grid.set(current.x, current.y, State.INFECTED);
+        infections++;
+        break;
+      case State.INFECTED:
+        direction = direction.rotateClockwise();
+        grid.set(current.x, current.y, State.FLAGGED);
+        break;
+      case State.FLAGGED:
+        direction = direction * -1;
+        grid.set(current.x, current.y, State.CLEAN);
+        break;
+    }
+    current += direction;
+  }
+
+  return infections.toString();
 }
