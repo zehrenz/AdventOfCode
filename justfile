@@ -23,7 +23,7 @@ fetch-all:
     exit "$status"
 
 submit year day part:
-    dart run ./utils/bin/submit.dart {{year}} {{day}} {{part}}
+    @dart run ./utils/bin/submit.dart {{year}} {{day}} {{part}}
 
 runc year day:
     just compile {{year}} {{day}}

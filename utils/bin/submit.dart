@@ -9,7 +9,22 @@ import 'dart:io';
 /// Examples:
 ///   dart run utils:submit 2023 5 1
 ///   dart run utils:submit 2024 12 2
-Future<void> main(List<String> args) async {
+Future<void> main(List<String> args) => runSubmit(args);
+
+typedef SubmitAnswer =
+    Future<({int statusCode, String body})> Function(
+      Uri uri,
+      String body,
+      String token,
+      String gitEmail,
+    );
+
+String _color(String text, int colorCode) =>
+    stdout.supportsAnsiEscapes && !Platform.environment.containsKey('NO_COLOR')
+    ? '\x1b[${colorCode}m$text\x1b[0m'
+    : text;
+
+Future<void> runSubmit(List<String> args, {SubmitAnswer? submitAnswer}) async {
   if (args.length != 3) {
     stderr.writeln('Usage: dart run utils:submit <year> <day> <part>');
     exitCode = 2;
@@ -54,7 +69,14 @@ Future<void> main(List<String> args) async {
   }
 
   // Validate git config.email
-  final gitEmailResult = await Process.run('git', ['config', 'user.email']);
+  ProcessResult gitEmailResult;
+  try {
+    gitEmailResult = await Process.run('git', ['config', 'user.email']);
+  } on ProcessException catch (e) {
+    stderr.writeln('Could not run git: ${e.message}');
+    exitCode = 1;
+    return;
+  }
   final gitEmail = gitEmailResult.stdout.toString().trim();
   if (gitEmail.isEmpty) {
     stderr.writeln(
@@ -69,41 +91,55 @@ Future<void> main(List<String> args) async {
   final testPath = 'test/day${dayPadded}_test.dart';
 
   // Run tests
-  stdout.writeln('Running tests for day $dayPadded...');
-  final testResult = await Process.run('dart', ['run', '$year/$testPath']);
+  stdout.write('Running tests for day $dayPadded: ');
+  ProcessResult testResult;
+  try {
+    testResult = await Process.run('dart', ['run', '$year/$testPath']);
+  } on ProcessException catch (e) {
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('Could not run tests: ${e.message}');
+    exitCode = 1;
+    return;
+  }
 
   final testOutput = testResult.stdout.toString();
   final testStderr = testResult.stderr.toString();
 
   if (testResult.exitCode != 0) {
-    // Check if there are actual failures (not just skips/passes with warnings)
-    final hasFailures =
-        testOutput.contains('test failed') ||
-        testOutput.contains('Some tests failed') ||
-        testStderr.contains('test failed') ||
-        testStderr.contains('Some tests failed');
-
-    if (hasFailures) {
-      stderr.writeln('Tests failed. Aborting submission.');
-      stderr.writeln(testOutput);
-      if (testStderr.isNotEmpty) stderr.writeln(testStderr);
-      exitCode = 1;
-      return;
-    }
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('Tests failed. Aborting submission.');
+    if (testOutput.isNotEmpty) stderr.writeln(testOutput);
+    if (testStderr.isNotEmpty) stderr.writeln(testStderr);
+    exitCode = 1;
+    return;
   }
 
-  stdout.writeln('Tests passed.');
+  stdout.writeln(_color('PASSED', 32));
 
   // Run the day solution
-  stdout.writeln('Running day $dayPadded...');
-  final runResult = await Process.run('dart', [
-    'run',
-    scriptPath,
-  ], workingDirectory: '.');
+  stdout.write('Running day $dayPadded: ');
+  ProcessResult runResult;
+  try {
+    runResult = await Process.run('dart', [
+      'run',
+      scriptPath,
+    ], workingDirectory: '.');
+  } on ProcessException catch (e) {
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('Could not run day $dayPadded: ${e.message}');
+    exitCode = 1;
+    return;
+  }
 
   if (runResult.exitCode != 0) {
+    stdout.writeln(_color('FAILED', 31));
     stderr.writeln('Failed to run day $dayPadded:');
-    stderr.writeln(runResult.stderr.toString());
+    if (runResult.stdout.toString().isNotEmpty) {
+      stderr.writeln(runResult.stdout.toString());
+    }
+    if (runResult.stderr.toString().isNotEmpty) {
+      stderr.writeln(runResult.stderr.toString());
+    }
     exitCode = 1;
     return;
   }
@@ -118,6 +154,7 @@ Future<void> main(List<String> args) async {
   );
   final match = partPattern.firstMatch(runOutput);
   if (match == null) {
+    stdout.writeln(_color('FAILED', 31));
     stderr.writeln('Could not find Part $part answer in output:');
     stderr.writeln(runOutput);
     exitCode = 1;
@@ -126,11 +163,12 @@ Future<void> main(List<String> args) async {
 
   final answer = match.group(1)!.trim();
   if (answer.isEmpty) {
+    stdout.writeln(_color('FAILED', 31));
     stderr.writeln('Part $part produced an empty answer. Aborting submission.');
     exitCode = 1;
     return;
   }
-  stdout.writeln('Found answer for Part $part: $answer');
+  stdout.writeln(_color(answer, 94));
 
   // Check previous wrong guesses
   final guessesDir = Directory('$year/guesses');
@@ -156,48 +194,70 @@ Future<void> main(List<String> args) async {
   }
 
   // Submit the answer
-  stdout.writeln(
-    'Submitting answer "$answer" for year $year, day $day, part $part...',
-  );
+  stdout.write('Submitting answer: ');
 
   final uri = Uri.parse('https://adventofcode.com/$year/day/$day/answer');
   final body = 'level=$part&answer=${Uri.encodeQueryComponent(answer)}';
 
-  final client = HttpClient();
+  ({int statusCode, String body}) response;
   try {
-    final request = await client.postUrl(uri);
-    request.headers.set(HttpHeaders.cookieHeader, 'session=$token');
-    request.headers.set(
-      HttpHeaders.contentTypeHeader,
-      'application/x-www-form-urlencoded',
+    response = await (submitAnswer ?? _submitAnswer)(
+      uri,
+      body,
+      token,
+      gitEmail,
     );
-    request.headers.set('User-Agent', gitEmail);
-    request.headers.contentLength = utf8.encode(body).length;
-    request.write(body);
+  } on HandshakeException catch (e) {
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('TLS handshake failed: ${e.message}');
+    exitCode = 1;
+    return;
+  } on SocketException catch (e) {
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('Network error: ${e.message}');
+    exitCode = 1;
+    return;
+  } catch (e) {
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('Unexpected error: $e');
+    exitCode = 1;
+    return;
+  }
+  final responseBody = response.body;
 
-    final response = await request.close();
-    final responseBody = await response.transform(utf8.decoder).join();
+  // Extract <main> tag content
+  final mainMatch = RegExp(
+    r'<main[^>]*>([\s\S]*?)</main>',
+    caseSensitive: false,
+  ).firstMatch(responseBody);
 
-    // Extract <main> tag content
-    final mainMatch = RegExp(
-      r'<main[^>]*>([\s\S]*?)</main>',
-      caseSensitive: false,
-    ).firstMatch(responseBody);
+  final mainContent = mainMatch?.group(1) ?? responseBody;
 
-    final mainContent = mainMatch?.group(1) ?? responseBody;
+  // Strip HTML tags
+  final plainText = mainContent
+      .replaceAll(RegExp(r'<[^>]+>'), '')
+      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+      .trim();
 
-    // Strip HTML tags
-    final plainText = mainContent
-        .replaceAll(RegExp(r'<[^>]+>'), '')
-        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
-        .trim();
+  if (response.statusCode != HttpStatus.ok) {
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('Submission failed: HTTP ${response.statusCode}');
+    if (plainText.isNotEmpty) stderr.writeln(plainText);
+    exitCode = 1;
+  } else if (mainContent.contains("That's the right answer")) {
+    stdout.writeln(_color('Got the correct answer!', 32));
+  } else if (!mainContent.contains("That's not the right answer")) {
+    // The submission was not accepted for an unknown reason
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('Submission was not accepted.');
+    stderr.writeln('\n--- AoC Response ---\n$plainText');
+    exitCode = 1;
+  } else {
+    stdout.writeln(_color('FAILED', 31));
+    stderr.writeln('Wrong answer: "$answer"');
 
-    if (mainContent.contains("That's the right answer")) {
-      stdout.writeln('Got the correct answer: $answer');
-    } else {
-      stderr.writeln('Wrong answer: "$answer"');
-
-      // Save to guesses file
+    // Save to guesses file
+    try {
       await guessesDir.create(recursive: true);
 
       Map<String, dynamic> guessesJson = {};
@@ -219,19 +279,40 @@ Future<void> main(List<String> args) async {
         const JsonEncoder.withIndent('  ').convert(guessesJson),
       );
       stdout.writeln('Saved wrong guess to ${guessesFile.path}');
-
-      stderr.writeln('\n--- AoC Response ---\n$plainText');
-      exitCode = 1;
+    } on FileSystemException catch (e) {
+      stderr.writeln('Could not save wrong guess: ${e.message}');
+    } on FormatException catch (e) {
+      stderr.writeln('Could not read wrong guesses: ${e.message}');
     }
-  } on HandshakeException catch (e) {
-    stderr.writeln('TLS handshake failed: ${e.message}');
+
+    stderr.writeln('\n--- AoC Response ---\n$plainText');
     exitCode = 1;
-  } on SocketException catch (e) {
-    stderr.writeln('Network error: ${e.message}');
-    exitCode = 1;
-  } catch (e) {
-    stderr.writeln('Unexpected error: $e');
-    exitCode = 1;
+  }
+}
+
+Future<({int statusCode, String body})> _submitAnswer(
+  Uri uri,
+  String body,
+  String token,
+  String gitEmail,
+) async {
+  final client = HttpClient();
+  try {
+    final request = await client.postUrl(uri);
+    request.headers.set(HttpHeaders.cookieHeader, 'session=$token');
+    request.headers.set(
+      HttpHeaders.contentTypeHeader,
+      'application/x-www-form-urlencoded',
+    );
+    request.headers.set('User-Agent', gitEmail);
+    request.headers.contentLength = utf8.encode(body).length;
+    request.write(body);
+
+    final response = await request.close();
+    return (
+      statusCode: response.statusCode,
+      body: await response.transform(utf8.decoder).join(),
+    );
   } finally {
     client.close(force: true);
   }
