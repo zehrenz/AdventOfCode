@@ -7,11 +7,11 @@
 
 ## Runtimes
 
-The following table has been run as an average of 1 run.
+The following table has been run as an average of 3 runs.
 
 Legend: 🟢 < 1ms, 🟡 < 1s, 🔴 >= 1s
 
-| Day  | Parse | Part 1 | Part 2 | Total |
-| ---- | ----: | -----: | -----: | ----: |
-| 01🟢 |  82µs |  231µs |  223µs | 536µs |
-| 02🟢 |   0µs |   16µs |   85µs | 101µs |
+| Day  |   Parse | Part 1 |  Part 2 |   Total |
+| ---- | ------: | -----: | ------: | ------: |
+| 01🟢 | 87.33µs |  231µs |   205µs | 523.3µs |
+| 02🟢 |     0µs |   18µs | 91.67µs | 109.7µs |
