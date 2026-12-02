@@ -182,6 +182,12 @@ extension GenericIterableExtras<T> on Iterable<T> {
   }
 }
 
+extension StringIterableExtras on Iterable<String> {
+  List<int> toIntList() {
+    return this.map((s) => int.parse(s)).toList();
+  }
+}
+
 extension NumIterableExtras<T extends num> on Iterable<T> {
   T sum() {
     if (this.isEmpty) return 0 as T;
