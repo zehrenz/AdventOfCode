@@ -10,7 +10,7 @@ void main() {
 typedef InputType = List<int>;
 
 InputType parseInput(String input) {
-  return input.splitNewLine().map((line) => int.parse(line)).toList();
+  return input.splitNewLine().toIntList();
 }
 
 String solvePart1(InputType input) {
