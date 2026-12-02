@@ -59,11 +59,11 @@ compile year day:
     mkdir -p ./{{year}}/exe
     dart compile exe {{year}}/bin/day{{day}}.dart -o {{year}}/exe/day{{day}}.exe
 
-time year:
-    dart run ./utils/bin/benchmark_year.dart {{year}}
-
-timed year day:
+time year day:
     dart run ./utils/bin/benchmark_day.dart {{year}} {{day}} --write
+
+time-year year:
+    dart run ./utils/bin/benchmark_year.dart {{year}}
 
 install:
     @if ! command -v lefthook >/dev/null 2>&1; then \
