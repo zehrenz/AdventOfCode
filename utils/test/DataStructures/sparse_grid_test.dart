@@ -40,9 +40,9 @@ void main() {
         expect(
           grid.entries(),
           unorderedEquals([
-            (-1000000, 4, 3),
-            (-1000000, -7, 0),
-            (1000000, 8, 2),
+            (x: -1000000, y: 4, val: 3),
+            (x: -1000000, y: -7, val: 0),
+            (x: 1000000, y: 8, val: 2),
           ]),
         );
       },
@@ -52,7 +52,7 @@ void main() {
       final grid = SparseGrid<int?>(0);
       grid.set(1, 2, null);
 
-      expect(grid.entries(), [(1, 2, null)]);
+      expect(grid.entries(), [(x: 1, y: 2, val: null)]);
     });
 
     test('has zero width and height when empty', () {

@@ -28,10 +28,10 @@ class SparseGrid<T> extends GridBase<T> {
   /// Returns (x, y, value) for every explicitly set cell, in unspecified order.
   ///
   /// Cells explicitly set to [defaultValue] are included.
-  Iterable<(int, int, T)> entries() sync* {
+  Iterable<({int x, int y, T val})> entries() sync* {
     for (final column in _grid.entries) {
       for (final cell in column.value.entries) {
-        yield (column.key, cell.key, cell.value);
+        yield (x: column.key, y: cell.key, val: cell.value);
       }
     }
   }
