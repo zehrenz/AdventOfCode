@@ -5,6 +5,7 @@
 - [Day 1: Dusty Shed](https://adventofcode.com/2026/day/1)
 - [Day 2: Fulminating Farmland](https://adventofcode.com/2026/day/2)
 - [Day 3: Foggy Forest](https://adventofcode.com/2026/day/3)
+- [Day 4: Perilous Pier](https://adventofcode.com/2026/day/4)
 
 ## Runtimes
 
@@ -17,3 +18,4 @@ Legend: 🟢 < 1ms, 🟡 < 1s, 🔴 >= 1s
 | 01🟢 | 87.33µs |  231µs |   205µs | 523.3µs |
 | 02🟢 |     0µs |   18µs | 91.67µs | 109.7µs |
 | 03🟡 |   433µs |   82ms |   107ms | 189.4ms |
+| 04🟡 |   122µs |  633µs |    18ms | 18.75ms |
