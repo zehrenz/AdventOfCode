@@ -38,15 +38,14 @@ int getShortestValidLength(String code) {
 }
 
 bool checkWithStringLength(String code, int length) {
-  List<String?> testChars = List.generate(length, (_) => null);
-  for (int i = 0; i < code.length; i += length) {
-    for (int j = 0; j < length; j++) {
-      if (i + j >= code.length) return true;
-      var char = code[i + j];
-      if (char == '?') continue;
-      if (testChars[j] == null) {
-        testChars[j] = char;
-      } else if (testChars[j] != char) {
+  for (int l = 0; l < code.length; l++) {
+    String? check = code[l] == '?' ? null : code[l];
+    for (int i = l + length; i < code.length; i += length) {
+      String next = code[i];
+      if (next == '?') continue;
+      if (check == null) {
+        check = next;
+      } else if (check != next) {
         return false;
       }
     }
