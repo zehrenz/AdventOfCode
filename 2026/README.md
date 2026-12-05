@@ -6,6 +6,7 @@
 - [Day 2: Fulminating Farmland](https://adventofcode.com/2026/day/2)
 - [Day 3: Foggy Forest](https://adventofcode.com/2026/day/3)
 - [Day 4: Perilous Pier](https://adventofcode.com/2026/day/4)
+- [Day 5: Rhythmic Factory](https://adventofcode.com/2026/day/5)
 
 ## Runtimes
 
@@ -19,3 +20,4 @@ Legend: 🟢 < 1ms, 🟡 < 1s, 🔴 >= 1s
 | 02🟢 |     0µs |   18µs | 91.67µs | 109.7µs |
 | 03🟡 |   433µs |   82ms |   107ms | 189.4ms |
 | 04🟡 |   122µs |  633µs |    18ms | 18.75ms |
+| 05🟡 |    26µs |   72µs | 3.377ms | 3.475ms |
