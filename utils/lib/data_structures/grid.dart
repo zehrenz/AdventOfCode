@@ -124,6 +124,15 @@ class Grid<T> extends GridBase<T> with Iterable<T> {
     return !earlyExit;
   }
 
+  Point? pointOf<T>(T value) {
+    for (var y = 0; y < _grid.length; y++) {
+      for (var x = 0; x < _grid[0].length; x++) {
+        if (_grid[y][x] == value) return Point(x, y);
+      }
+    }
+    return null;
+  }
+
   String print([String Function(T)? cellToStr = null]) {
     cellToStr = cellToStr ?? (cell) => cell.toString();
     var buffer = StringBuffer();

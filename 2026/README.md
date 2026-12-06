@@ -7,6 +7,7 @@
 - [Day 3: Foggy Forest](https://adventofcode.com/2026/day/3)
 - [Day 4: Perilous Pier](https://adventofcode.com/2026/day/4)
 - [Day 5: Rhythmic Factory](https://adventofcode.com/2026/day/5)
+- [Day 6: Obscured Airfield](https://adventofcode.com/2026/day/6)
 
 ## Runtimes
 
@@ -21,3 +22,4 @@ Legend: 🟢 < 1ms, 🟡 < 1s, 🔴 >= 1s
 | 03🟡 |   433µs |   82ms |   107ms | 189.4ms |
 | 04🟡 |   119µs |  392µs |   785µs | 1.296ms |
 | 05🟡 |    26µs |   72µs | 3.377ms | 3.475ms |
+| 06🟡 | 2.241ms |  298µs |  10.1ms | 12.64ms |
