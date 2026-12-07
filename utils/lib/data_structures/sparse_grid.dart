@@ -1,5 +1,7 @@
 import 'package:utils/data_structures/grid_base.dart';
 
+import '../dart_utils.dart' show Point;
+
 class SparseGrid<T> extends GridBase<T> {
   final _grid = <int, Map<int, T>>{};
   final T defaultValue;
@@ -32,6 +34,14 @@ class SparseGrid<T> extends GridBase<T> {
     for (final column in _grid.entries) {
       for (final cell in column.value.entries) {
         yield (x: column.key, y: cell.key, val: cell.value);
+      }
+    }
+  }
+
+  Iterable<({Point pos, T val})> entryPoints() sync* {
+    for (final column in _grid.entries) {
+      for (final cell in column.value.entries) {
+        yield (pos: Point(column.key, cell.key), val: cell.value);
       }
     }
   }

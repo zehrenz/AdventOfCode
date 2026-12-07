@@ -261,13 +261,12 @@ class Point {
   static Point down = Point(0, 1);
   static Point left = Point(-1, 0);
   static Point right = Point(1, 0);
+  static Point NE = Point(1, -1);
+  static Point NW = Point(-1, -1);
+  static Point SE = Point(1, 1);
+  static Point SW = Point(-1, 1);
   static List<Point> cardinals = [up, down, left, right];
-  static List<Point> ordinals = [
-    Point(-1, -1),
-    Point(1, -1),
-    Point(-1, 1),
-    Point(1, 1),
-  ];
+  static List<Point> ordinals = [NE, NW, SE, SW];
   static List<Point> directions = [...cardinals, ...ordinals];
 
   int x, y;
@@ -300,6 +299,10 @@ class Point {
 
   Point operator *(int scale) {
     return new Point(x * scale, y * scale);
+  }
+
+  Point operator ~/(int scale) {
+    return Point(x ~/ scale, y ~/ scale);
   }
 
   bool operator <(Point other) {

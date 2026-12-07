@@ -25,7 +25,7 @@ class PriorityQueue<T> {
     return;
   }
 
-  void enqueueAll(List<T> items) {
+  void enqueueAll(Iterable<T> items) {
     for (var item in items) enqueue(item);
   }
 
@@ -79,7 +79,7 @@ class Stack<T> {
     _size++;
   }
 
-  void pushAll(List<T> items) {
+  void pushAll(Iterable<T> items) {
     for (var item in items) push(item);
   }
 
@@ -161,7 +161,7 @@ class Queue<T> extends Iterable<T> {
     _size++;
   }
 
-  void pushAll(List<T> items) {
+  void pushAll(Iterable<T> items) {
     for (var item in items) push(item);
   }
 
